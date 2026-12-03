@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angel Wings - Lyrics</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #000; overflow: hidden; font-family: "Segoe UI", Arial, sans-serif; }
+  canvas#bg { position: fixed; inset: 0; z-index: 0; }
+
+  .stage {
+    position: relative; z-index: 1; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    gap: 6vw; padding: 0 5vw;
+  }
+
+  /* Cánh thiên thần */
+  .wing-wrap { flex: 0 0 38%; max-width: 440px; animation: float 4s ease-in-out infinite; }
+  .wing-wrap svg { width: 100%; height: auto; overflow: visible;
+    filter: drop-shadow(0 0 14px #1e90ff) drop-shadow(0 0 40px #0a5cff); }
+  @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-14px) } }
+
+  /* Lyrics */
+  .lyrics { flex: 1; max-width: 520px; min-height: 200px; }
+  .line { font-size: clamp(18px, 2.2vw, 26px); line-height: 1.5; transition: all .5s ease; }
+  .prev { color: rgba(200,205,215,.45); margin-bottom: 22px; }
+  .current {
+    color: #4db8ff; font-weight: 700;
+    text-shadow: 0 0 8px rgba(77,184,255,.8), 0 0 22px rgba(30,144,255,.6);
+    animation: pop .5s ease;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+
+  .hint { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center;
+    color: rgba(255,255,255,.35); font-size: 13px; z-index: 2; }
+  .hint button { background: rgba(77,184,255,.15); color: #4db8ff; border: 1px solid #1e90ff55;
+    border-radius: 6px; padding: 4px 10px; cursor: pointer; margin: 0 4px; }
+
+  @media (max-width: 700px) {
+    .stage { flex-direction: column; gap: 20px; padding: 20px; }
+    .wing-wrap { flex-basis: auto; width: 60%; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<div class="stage">
+  <div class="wing-wrap">
+    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="feather" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#bfe3ff"/>
+          <stop offset=".5" stop-color="#ffffff"/>
+          <stop offset="1" stop-color="#7fc4ff"/>
+        </linearGradient>
+      </defs>
+      <g fill="url(#feather)" stroke="#9fd4ff" stroke-width="1">
+        <path d="M20 200 C60 110 170 50 380 30 C340 70 300 80 270 95 C300 95 320 92 340 90 C300 125 250 135 215 145 C240 148 260 148 280 146 C240 185 170 200 120 215 C90 225 50 225 20 200Z"/>
+        <path d="M40 210 C90 150 190 100 330 85 C290 120 230 140 170 165 C130 182 90 200 40 210Z" fill-opacity=".7"/>
+        <path d="M60 215 C110 175 190 150 280 140 C240 165 190 185 140 200 C110 208 85 214 60 215Z" fill-opacity=".6"/>
+      </g>
+      <text x="110" y="190" font-family="'Brush Script MT','Segoe Script',cursive"
+            font-size="64" fill="#3b7fcf" fill-opacity=".75" transform="rotate(-14 110 190)">Angel</text>
+    </svg>
+  </div>
+
+  <div class="lyrics">
+    <div class="line prev" id="prev"></div>
+    <div class="line current" id="current"></div>
+  </div>
+</div>
+
+<div class="hint">
+  Nhấn <b>SPACE</b> / → / click để chuyển câu ·
+  <button id="auto">Tự động: Tắt</button>
+</div>
+
+<script>
+/* ===== DÁN LỜI BÀI HÁT VÀO ĐÂY (mỗi câu một dòng) ===== */
+const RAW_LYRICS = `
+ Anh à
+I just really wanna tell you something
+Can you hear
+Em chờ anh về đã bao lâu nay
+Tìm anh về ở trong cơn say
+Chờ người lúc đi đã biết sẽ không thể trở về
+Mặc dù là thế nhưng trong tim vẫn không thể thay thế
+Em chờ anh về đã quá nhiều ngày (quá nhiều babe)
+Tìm anh về ở những cơn say (oh)
+Một người lúc đi đã biết sẽ không thể trở về (không thể trở về)
+Mặc dù là thế nhưng trong tim vẫn không thể thay thế
+Baby I know, anh đang kiếm đường về
+Anh sẽ không quên lời anh đã từng thề
+Ở nơi em anh mới kiếm được bình yên
+Ánh đèn hào quang đôi lúc khiến cho mình điên
+Thành phố này không ngủ anh cũng vậy
+Ngã bao nhiêu lần anh cũng bật dậy (let's go)
+Anh vẫn là anh chưa một phút nào ngừng cháy
+Chấp cánh ước mơ nhưng sự thật lại biết bay
+Quá khôn để có thể là con mồi
+Không đủ nhẫn tâm để mà đi theo bầy sói (underdog)
+Cứ mỗi bước chân là mỗi con đường mới
+Nhưng mọi đường đi em là đích để về tới
+Họ nói anh ngoài kia là người rap không thuộc lời
+Vì khi diễn cho họ xem đầu anh chỉ nghĩ về em (về em)
+Tới người đã thương đã chờ đã đợi
+Ngày anh về nó sẽ sớm thôi em ơi
+Em chờ anh về đã bao lâu nay
+Tìm anh về ở trong cơn say
+Chờ người lúc đi đã biết sẽ không thể trở về
+Mặc dù là thế nhưng trong tim vẫn không thể thay thế
+Em chờ anh về đã quá nhiều ngày (quá nhiều babe)
+Tìm anh về ở những cơn say
+Một người lúc đi đã biết sẽ không thể trở về (không thể trở về)
+Mặc dù là thế nhưng trong tim vẫn không thể thay thế
+Anh phải lớn thật nhanh khi con tim mang hiềm khích
+Lá gan to nên anh luôn liều lĩnh
+Lớn lên do làm những gì mình thích
+Mà chẳng hiểu sao anh vẫn luôn về đích
+Anh rót champagne chỉ để xóa phiền lo
+Trái tim dù có khối người cho
+Mỗi khi cô đơn anh lại thấy giằng co
+Vì dù thắng hay thua em vẫn chẳng ở đó
+Anh chỉ lo sao cho cái túi mình đầy
+Young rap star with the eight oh eight
+Anh đến anh đi, không thể cố định ngày
+Do anh không quen dùng lời nói trình bày
+I'm a rolling stone, a shooting stars
+Chẳng hiểu sao anh là Underdogs
+Lời hứa khi xưa anh vẫn luôn cất giữ
+'Cause baby, it's always you
+Mình em nơi đây chờ anh mau quay trở về
+Chờ anh không hay biết là anh có nhớ hay quên
+Mỗi khi về đêm đoạn nhạc đó vang lên
+It sound like love, but feels like pain
+Em luôn luôn tin mọi thứ anh xây
+Luôn luôn biết anh sẽ về đây
+Trao anh con tim chẳng chút lung lay
+Cứ như anh vẫn ở đây
+You're always on my mind
+Could you hit me up, 'cause I'm trying to fight time
+Every call's a flashback vibe
+And every silence feels alive
+You're always on my mind
+Still I press play, and try rewindin'
+Em chờ anh về đã quá nhiều ngày (quá nhiều babe)
+Tìm anh về ở những cơn say
+Một người lúc đi đã biết sẽ không thể trở về (không thể trở về)
+Mặc dù là thế nhưng trong tim vẫn không thể thay thế
+`;
+/* ======================================================= */
+
+// Bỏ dòng trống và các nhãn như [Lời 1], [Chorus], [Verse]...
+const LYRICS = RAW_LYRICS.split("\n")
+  .map(s => s.trim())
+  .filter(s => s && !/^\[.*\]$/.test(s));
+
+const prevEl = document.getElementById("prev");
+const curEl  = document.getElementById("current");
+let idx = -1;
+
+function show(i) {
+  if (i < 0 || i >= LYRICS.length) return;
+  idx = i;
+  prevEl.textContent = idx > 0 ? LYRICS[idx - 1] : "";
+  curEl.textContent = LYRICS[idx];
+  curEl.style.animation = "none"; void curEl.offsetWidth; curEl.style.animation = "";
+}
+const next = () => show(Math.min(idx + 1, LYRICS.length - 1));
+const back = () => show(Math.max(idx - 1, 0));
+
+document.addEventListener("keydown", e => {
+  if (e.code === "Space" || e.code === "ArrowRight") { e.preventDefault(); next(); }
+  if (e.code === "ArrowLeft") back();
+});
+document.addEventListener("click", e => { if (e.target.tagName !== "BUTTON") next(); });
+
+// Tự động chuyển câu
+let timer = null;
+const autoBtn = document.getElementById("auto");
+autoBtn.addEventListener("click", () => {
+  if (timer) { clearInterval(timer); timer = null; autoBtn.textContent = "Tự động: Tắt"; }
+  else { timer = setInterval(next, 3500); autoBtn.textContent = "Tự động: Bật"; }
+});
+
+show(0);
+
+/* ===== Hạt sáng xanh ===== */
+const cv = document.getElementById("bg"), ctx = cv.getContext("2d");
+let W, H, dots = [];
+function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener("resize", resize); resize();
+
+for (let i = 0; i < 90; i++) dots.push({
+  x: Math.random() * W, y: Math.random() * H,
+  r: Math.random() * 2 + .8,
+  vy: Math.random() * .35 + .1, vx: (Math.random() - .5) * .2,
+  p: Math.random() * Math.PI * 2
+});
+
+(function loop() {
+  ctx.clearRect(0, 0, W, H);
+  for (const d of dots) {
+    d.y -= d.vy; d.x += d.vx; d.p += .03;
+    if (d.y < -5) { d.y = H + 5; d.x = Math.random() * W; }
+    const a = .5 + Math.sin(d.p) * .4;
+    ctx.beginPath();
+    ctx.fillStyle = `rgba(90,200,255,${a})`;
+    ctx.shadowColor = "#3aa8ff"; ctx.shadowBlur = 10;
+    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
